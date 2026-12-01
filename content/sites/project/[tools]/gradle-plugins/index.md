@@ -20,11 +20,15 @@ repoUrls:
 downloadUrls:
   - name: "ESP-IDF plugin (JAR)"
     url: "https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-esp-idf"
+  - name: "HostPlatform plugin (JAR)"
+    url: "https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-host-platform"
   - name: "WebEmbed plugin (JAR)"
     url: "https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-web-embed"
 docsUrls:
   - name: "ESP-IDF plugin (Javadoc)"
     url: "https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-esp-idf/latest"
+  - name: "HostPlatform plugin (Javadoc)"
+    url: "https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-host-platform/latest"
   - name: "WebEmbed plugin (Javadoc)"
     url: "https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-web-embed/latest"
 ---
@@ -34,6 +38,7 @@ docsUrls:
 | Module             | Plugin ID                                                                     | Description                                                                          | Docs                                                                                                | Repository                                                                                |
 |:-------------------|:------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------------------|
 | `plugin-esp-idf`   | `pl.miloszgilga.gradle.esp-idf`<br>`pl.miloszgilga.gradle.esp-idf-components` | Cross-platform Gradle wrapper for ESP-IDF firmware projects (Windows, Linux, macOS). | [Javadoc](https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-esp-idf/latest)   | [Reposilite](https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-esp-idf)   |
+| `plugin-host-platform` | `pl.miloszgilga.gradle.host-platform`                                         | Detects host OS and CPU architecture and provides conditional dependency DSL.        | [Javadoc](https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-host-platform/latest) | [Reposilite](https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-host-platform) |
 | `plugin-web-embed` | `pl.miloszgilga.gradle.frontend-builder`<br>`pl.miloszgilga.gradle.web-embed` | Builds frontend assets via Node/Yarn and embeds them into JVM server resources.      | [Javadoc](https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-web-embed/latest) | [Reposilite](https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-web-embed) |
 
 ## Usage
@@ -140,6 +145,89 @@ dependencies {
 | `eraseFlash`      | Erases the entire flash memory on the chip (including NVS and other partitions). |
 | `cleanFirmware`   | Cleans build output files (`idf.py fullclean`).                                  |
 | `generateDocs`    | Generates project documentation using Doxygen.                                   |
+
+### Usage of `plugin-host-platform`
+
+This module provides the `pl.miloszgilga.gradle.host-platform` plugin, which resolves the current host operating system
+and CPU architecture in a Gradle Configuration Cache-safe manner (using `ProviderFactory`) and registers the
+`hostPlatform` extension (`PlatformExtension`).
+
+It eliminates imperative `if` checks inside `dependencies { ... }` blocks and exposes typed enums (`HostPlatform`,
+`OperatingSystem`, `Architecture`) along with standard Maven/Gradle native artifact classifiers.
+
+#### Conditional dependencies
+
+Apply `pl.miloszgilga.gradle.host-platform` and declare platform-specific dependencies using `on`, `onOs`, or `onArch`
+blocks (each block executes with Gradle's `DependencyHandler` as its receiver):
+
+```kotlin
+import pl.miloszgilga.hostplatform.Architecture
+import pl.miloszgilga.hostplatform.HostPlatform
+import pl.miloszgilga.hostplatform.OperatingSystem
+
+plugins {
+  java
+  id("pl.miloszgilga.gradle.host-platform") version "X.Y.Z"
+}
+
+dependencies {
+  implementation("com.example:native-sdk:1.0.0")
+}
+
+hostPlatform {
+  // match exact OS + architecture combination
+  on(HostPlatform.MACOS_X86_64) {
+    runtimeOnly(variantOf("com.example:native-sdk:1.0.0") { classifier(current.classifier) })
+  }
+  // match operating system family regardless of architecture
+  onOs(OperatingSystem.LINUX) {
+    runtimeOnly("com.example:linux-native-helper:1.0.0")
+  }
+  // match CPU architecture regardless of operating system
+  onArch(Architecture.ARM64) {
+    runtimeOnly("com.example:arm64-optimizations:1.0.0")
+  }
+}
+```
+
+#### Direct platform queries
+
+You can also read the resolved platform properties and helper predicates anywhere in your build script or custom tasks:
+
+```kotlin
+import pl.miloszgilga.hostplatform.Architecture
+import pl.miloszgilga.hostplatform.HostPlatform
+import pl.miloszgilga.hostplatform.OperatingSystem
+
+val currentPlatform: HostPlatform = hostPlatform.current // e.g. HostPlatform.MACOS_ARM64
+val currentOs: OperatingSystem = hostPlatform.os // e.g. OperatingSystem.MACOS
+val currentArch: Architecture = hostPlatform.arch // e.g. Architecture.ARM64
+val nativeClassifier: String = hostPlatform.current.classifier // e.g. "macos_arm64"
+
+if (hostPlatform.isPlatform(HostPlatform.LINUX_X86_64, HostPlatform.LINUX_ARM64)) {
+  // linux-specific build logic
+}
+
+if (hostPlatform.isOs(OperatingSystem.WINDOWS) && hostPlatform.isArch(Architecture.X86_64)) {
+  // windows x64-specific build logic
+}
+```
+
+> [!TIP]
+> For testing or cross-platform evaluation, you can override the detected host environment via Gradle project
+> properties without modifying JVM system properties: `-PhostPlatform.osName="Linux" -PhostPlatform.osArch="aarch64"`.
+
+#### Supported platforms
+
+| HostPlatform | OperatingSystem | Architecture | classifier |
+| :--- | :--- | :--- | :--- |
+| `LINUX_X86_64` | `LINUX` | `X86_64` | `linux_amd64` |
+| `LINUX_ARM64` | `LINUX` | `ARM64` | `linux_arm64` |
+| `MACOS_X86_64` | `MACOS` | `X86_64` | `macos_amd64` |
+| `MACOS_ARM64` | `MACOS` | `ARM64` | `macos_arm64` |
+| `WINDOWS_X86_64` | `WINDOWS` | `X86_64` | `windows_amd64` |
+| `WINDOWS_ARM64` | `WINDOWS` | `ARM64` | `windows_arm64` |
+| `UNKNOWN` | `UNKNOWN` | `UNKNOWN` | `unknown` |
 
 ### Usage of `plugin-web-embed`
 
