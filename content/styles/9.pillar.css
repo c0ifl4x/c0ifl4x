@@ -5,7 +5,7 @@
 
 .pillar {
   margin: 1.2rem auto;
-  padding: 0 3vw;
+  padding: 0 var(--safety-width-space);
 }
 
 .pillar-header,
@@ -39,7 +39,7 @@
 .pillar-header__wrapper {
   max-width: var(--safety-width);
   width: 100%;
-  padding: 0.2rem 3vw;
+  padding: 0.2rem var(--safety-width-space);
   margin: 0 auto;
 }
 

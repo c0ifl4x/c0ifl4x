@@ -91,7 +91,8 @@
 
   --footer-separator-bg: #cdcdcd;
 
-  --safety-width: 85rem;
+  --safety-width: 80rem;
+  --safety-width-space: 3vw;
 }
 
 [data-theme="dark"] {
