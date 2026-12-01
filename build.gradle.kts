@@ -140,7 +140,7 @@ publishing {
   }
   repositories {
     maven {
-      name = "M2"
+      name = "Reposilite"
       url = uri("https://m2.miloszgilga.pl/releases")
       credentials {
         username = env.fetchOrNull("OSS_M2_USER")
