@@ -44,7 +44,7 @@ a:hover {
 
 a[href^="http://"]::after,
 a[href^="https://"]::after {
-  content: "";
+  content: "\2060";
   display: inline-block;
   width: round(nearest, 0.9em, 1px);
   height: round(nearest, 0.9em, 1px);
@@ -57,6 +57,13 @@ a[href^="https://"]::after {
   mask-size: contain;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
+}
+
+td a[href^="http://"],
+td a[href^="https://"],
+th a[href^="http://"],
+th a[href^="https://"] {
+  white-space: nowrap;
 }
 
 pre,
