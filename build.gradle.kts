@@ -99,6 +99,20 @@ tasks.withType<ShadowJar> {
   mergeServiceFiles() // merge GraalVM and SLF4J in META-INF/services/
 }
 
+tasks.register<JavaExec>("generate") {
+  group = "application"
+  description = "Run static site generator (SsgMain)"
+  classpath = sourceSets["main"].runtimeClasspath
+  mainClass.set("pl.miloszgilga.jargonaut.SsgMain")
+}
+
+tasks.register<JavaExec>("run") {
+  group = "application"
+  description = "Run test server (TestServer)"
+  classpath = sourceSets["test"].runtimeClasspath
+  mainClass.set("pl.miloszgilga.jargonaut.TestServer")
+}
+
 publishing {
   publications {
     create<MavenPublication>("jargonautExecutable") {
