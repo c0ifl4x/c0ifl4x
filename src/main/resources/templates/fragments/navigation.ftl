@@ -36,13 +36,9 @@
     <div class="navbar__right">
       <#list navLinks![] as navLink>
         <#if navLink.current>
-          <a class="navbar__text navbar__link navbar__link--current">
-            ${navLink.label}
-          </a>
+          <a class="navbar__text navbar__link navbar__link--current">${navLink.label}</a>
         <#else>
-          <a class="navbar__text navbar__link" href="${navLink.url}">
-            ${navLink.label}
-          </a>
+          <a class="navbar__text navbar__link" href="${navLink.url}">${navLink.label}</a>
         </#if>
       </#list>
       <div class="navbar__controls">
