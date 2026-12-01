@@ -44,12 +44,12 @@ a:hover {
 
 a[href^="http://"]::after,
 a[href^="https://"]::after {
-  content: "\2060";
+  content: "";
   display: inline-block;
   width: round(nearest, 0.9em, 1px);
   height: round(nearest, 0.9em, 1px);
   margin-left: round(nearest, 0.2em, 1px);
-  vertical-align: baseline;
+  vertical-align: -0.05em;
   background-color: currentColor;
   -webkit-mask-image: url('/~assets/external-link-icon.svg');
   mask-image: url('/~assets/external-link-icon.svg');
@@ -63,6 +63,8 @@ td a[href^="http://"],
 td a[href^="https://"],
 th a[href^="http://"],
 th a[href^="https://"] {
+  display: inline-flex;
+  align-items: center;
   white-space: nowrap;
 }
 
