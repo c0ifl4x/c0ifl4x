@@ -20,7 +20,7 @@ repositories {
   mavenCentral()
 }
 
-// prevent loading noop slf4j logger for test server (enable logging with logback)
+// prevent loading noop SLF4J logger for test server (enable logging with logback)
 configurations.configureEach {
   if (name.startsWith("test")) {
     exclude(group = "org.slf4j", module = "slf4j-nop")
