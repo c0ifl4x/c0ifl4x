@@ -38,7 +38,14 @@ research:
     timeline: "Oś czasu"
     topic: "Temat badawczy"
     methodology: "Metodologia i opis"
+llms:
+  copy: "Kopiuj Markdown"
+  copied: "Skopiowano!"
+  copyError: "Błąd kopiowania"
+  forAgents: "Dla agentów/LLM"
+  openRaw: "Otwórz surowy plik Markdown dla agentów i LLM"
 project:
+  languages: "Użyte języki programowania i technologie"
   selectedProjects: "Wybrane projekty"
   readingTime: "Czas czytania"
   table:

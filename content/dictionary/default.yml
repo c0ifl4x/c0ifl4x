@@ -38,7 +38,14 @@ research:
     timeline: "Timeline"
     topic: "Research topic"
     methodology: "Methodology & details"
+llms:
+  copy: "Copy Markdown"
+  copied: "Copied!"
+  copyError: "Copy failed"
+  forAgents: "For agents/LLMs"
+  openRaw: "Open raw Markdown for agents and LLMs"
 project:
+  languages: "Used programming languages and technologies"
   selectedProjects: "Selected projects"
   readingTime: "Reading time"
   table:
