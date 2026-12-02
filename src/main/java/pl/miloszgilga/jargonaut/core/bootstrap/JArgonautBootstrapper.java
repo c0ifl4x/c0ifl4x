@@ -12,6 +12,7 @@ import pl.miloszgilga.jargonaut.core.event.BuildEvent;
 import pl.miloszgilga.jargonaut.core.event.BuildEventBus;
 import pl.miloszgilga.jargonaut.core.extractor.contributions.UserContributionsExtractor;
 import pl.miloszgilga.jargonaut.core.extractor.stats.RepoStatsExtractor;
+import pl.miloszgilga.jargonaut.core.llms.LlmsTaskProcessor;
 import pl.miloszgilga.jargonaut.core.minifier.html.HtmlMinifier;
 import pl.miloszgilga.jargonaut.core.minifier.js.InlineJsMinifier;
 import pl.miloszgilga.jargonaut.core.minifier.js.JsMinifier;
@@ -73,6 +74,7 @@ public class JArgonautBootstrapper {
   private MathRenderer mathRenderer;
   private DocumentParser documentParser;
   private RssProcessor rssProcessor;
+  private LlmsTaskProcessor llmsTaskProcessor;
 
   private List<HtmlPostProcessor> htmlPostProcessors;
   private List<RepoStatsExtractor> repoStatsExtractors;
@@ -215,10 +217,12 @@ public class JArgonautBootstrapper {
     }
     eventBus.publish(BuildEvent.endPhase("Parse HTML content"));
 
-    eventBus.publish(BuildEvent.startTask("Parse RSS+XML content..."));
     rssProcessor = entrypoint.rssProcessor(this);
-    rssProcessor.process(siteBuildContext);
-    eventBus.publish(BuildEvent.endTask("Parsed RSS+XML content"));
+    if (rssProcessor != null) {
+      eventBus.publish(BuildEvent.startTask("Parse RSS+XML content..."));
+      rssProcessor.process(siteBuildContext);
+      eventBus.publish(BuildEvent.endTask("Parsed RSS+XML content"));
+    }
   }
 
   private void runRenderingContent() {
@@ -243,6 +247,13 @@ public class JArgonautBootstrapper {
     }
     eventBus.publish(BuildEvent.endTask("Rendered scripts"));
 
+    llmsTaskProcessor = entrypoint.llmsTaskProcessor(this);
+    if (llmsTaskProcessor != null) {
+      eventBus.publish(BuildEvent.startTask("Generate LLMS index files..."));
+      llmsTaskProcessor.process(siteBuildContext);
+      eventBus.publish(BuildEvent.endTask("Generated LLMS index files"));
+    }
+
     final GeneratorContext generatorContext = GeneratorContext.builder()
       .buildDateTime(buildDateTime)
       .jsonParser(jsonParser)
@@ -253,6 +264,8 @@ public class JArgonautBootstrapper {
       .siteBuildContext(siteBuildContext)
       .addPostProcessors(htmlPostProcessors)
       .rssProcessor(rssProcessor)
+      .machineMarkdownGenerator(entrypoint.machineMarkdownGenerator(this))
+      .llmsTaskProcessor(llmsTaskProcessor)
       .build();
 
     final HtmlRendererProcessor htmlRendererProcessor = new HtmlRendererProcessor(generatorContext, eventBus);

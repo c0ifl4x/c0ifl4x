@@ -15,6 +15,7 @@ import pl.miloszgilga.jargonaut.core.extractor.contributions.UserContributionsEx
 import pl.miloszgilga.jargonaut.core.extractor.contributions.github.GithubUserContributionsExtractor;
 import pl.miloszgilga.jargonaut.core.extractor.stats.RepoStatsExtractor;
 import pl.miloszgilga.jargonaut.core.extractor.stats.github.GithubRepoStatsExtractor;
+import pl.miloszgilga.jargonaut.core.llms.LlmsTaskProcessor;
 import pl.miloszgilga.jargonaut.core.minifier.html.GoogleHtmlMinifierAdapter;
 import pl.miloszgilga.jargonaut.core.minifier.html.HtmlMinifier;
 import pl.miloszgilga.jargonaut.core.minifier.js.GoogleClosureJsMinifierAdapter;
@@ -43,6 +44,8 @@ import pl.miloszgilga.jargonaut.core.processor.TaskProcessor;
 import pl.miloszgilga.jargonaut.core.template.FreeMarkerTemplateEngine;
 import pl.miloszgilga.jargonaut.core.template.TemplateEngine;
 import pl.miloszgilga.jargonaut.core.template.generator.HtmlPostProcessor;
+import pl.miloszgilga.jargonaut.core.template.generator.md.MachineMarkdownGenerator;
+import pl.miloszgilga.jargonaut.core.template.generator.md.ReverseMarkdownGenerator;
 import pl.miloszgilga.jargonaut.dictionary.DictionaryProcessor;
 import pl.miloszgilga.jargonaut.globals.GlobalsProcessor;
 import pl.miloszgilga.jargonaut.postprocessor.EmailManglingHtmlPostProcessor;
@@ -109,6 +112,10 @@ public interface JArgonautEntrypoint {
     return new SlugifyUrlNormalizer(b.getEventBus());
   }
 
+  default MachineMarkdownGenerator machineMarkdownGenerator(JArgonautBootstrapper b) {
+    return new ReverseMarkdownGenerator(b.getSiteBuildContext().getConfig().getSeo().getDomain());
+  }
+
   default void attachHtmlPostProcessors(JArgonautBootstrapper b, List<HtmlPostProcessor> htmlPostProcessors) {
     htmlPostProcessors.add(new TocHtmlPostProcessor(b.getUrlNormalizer(), b.getTemplateEngine(), b.getEventBus()));
     htmlPostProcessors.add(new EmailManglingHtmlPostProcessor(b.getEventBus()));
@@ -162,4 +169,6 @@ public interface JArgonautEntrypoint {
   void attachPageParsers(JArgonautBootstrapper b, ProcessorContext pc, List<TaskProcessor> pageParsers);
 
   RssProcessor rssProcessor(JArgonautBootstrapper b);
+
+  LlmsTaskProcessor llmsTaskProcessor(JArgonautBootstrapper b);
 }
