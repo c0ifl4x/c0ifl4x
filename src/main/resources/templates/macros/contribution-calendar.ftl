@@ -3,7 +3,7 @@
 
 <#macro render calendar>
   <#if calendar??>
-    <div class="contribution-calendar">
+    <div class="contribution-calendar md-ignore">
       <div class="contribution-calendar__info">
         ${i18n.totalContributions}: <span
           class="contribution-calendar__info-count">${calendar.totalContributions}</span>

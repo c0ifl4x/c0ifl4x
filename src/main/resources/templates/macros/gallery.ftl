@@ -12,7 +12,7 @@
         </div>
       </#list>
     </div>
-    <div class="lightbox" id="lightbox">
+    <div class="lightbox md-ignore" id="lightbox">
       <div class="lightbox__content">
         <button class="lightbox__close" id="closeBtn">
           &times;

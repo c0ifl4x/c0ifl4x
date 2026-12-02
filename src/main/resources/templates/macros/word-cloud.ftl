@@ -3,7 +3,7 @@
 
 <#macro render wordCloud page>
   <#if wordCloud?? && wordCloud?has_content>
-    <div class="word-cloud">
+    <div class="word-cloud md-ignore">
       <#list wordCloud as word>
         <a href="${langPrefix}/${page}/${word.slug}" style="font-size: ${word.fontSize};"
            class="word-cloud__word">${word.name}</a>

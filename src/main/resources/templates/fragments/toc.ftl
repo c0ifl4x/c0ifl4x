@@ -4,7 +4,7 @@
 <#import "../macros/toc.ftl" as tocMacro>
 
 <#if toc?has_content>
-  <nav class="toc">
+  <nav class="toc md-ignore">
     <ul class="toc__list">
       <li class="toc__item">
         <a class="toc__link" href="#">${i18n.toc.top}</a>

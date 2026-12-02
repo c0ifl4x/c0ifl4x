@@ -8,7 +8,7 @@
 
 <#import "../macros/nav-dropdown.ftl" as NavDropdown>
 
-<nav class="navbar">
+<nav class="navbar md-ignore">
   <div class="navbar__inner">
     <div class="navbar__left">
       <div class="navbar__dropdown dropdown dropdown--sitemap">
