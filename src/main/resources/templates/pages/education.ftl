@@ -7,6 +7,7 @@
 <#import "../macros/education-table.ftl" as EducationTable>
 <#import "../macros/research-table.ftl" as ResearchTable>
 <#import "../macros/pillar-header.ftl" as PillarHeader>
+<#import "../macros/llms.ftl" as Llms>
 
 <@layout.page seo=seo>
   <header class="pillar-header">
@@ -25,6 +26,7 @@
     </div>
   </header>
   <main class="pillar">
+    <@Llms.render />
     <#include "../fragments/md-content.ftl">
     <@EducationTable.render educationList=educationList />
     <@ResearchTable.render researchList=researchList />

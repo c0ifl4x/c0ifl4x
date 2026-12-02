@@ -11,6 +11,7 @@
 <#import "../macros/language-bar.ftl" as LanguageBar>
 <#import "../macros/projects-table.ftl" as ProjectsTable>
 <#import "../macros/research-table.ftl" as ResearchTable>
+<#import "../macros/llms.ftl" as Llms>
 
 <@layout.page seo=seo>
   <header class="pillar-header">
@@ -41,6 +42,7 @@
     </div>
   </header>
   <main class="pillar">
+    <@Llms.render />
     <#include "../fragments/md-content.ftl">
     <h2>${i18n.project.selectedProjects}</h2>
     <@LanguageBar.render stats=aggregatedLanguages />

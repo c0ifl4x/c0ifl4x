@@ -2,12 +2,15 @@ package pl.miloszgilga.jargonaut;
 
 import pl.miloszgilga.jargonaut.core.bootstrap.JArgonautBootstrapper;
 import pl.miloszgilga.jargonaut.core.bootstrap.JArgonautEntrypoint;
+import pl.miloszgilga.jargonaut.core.llms.LlmsTaskProcessor;
 import pl.miloszgilga.jargonaut.core.processor.ProcessorContext;
 import pl.miloszgilga.jargonaut.core.processor.TaskProcessor;
+import pl.miloszgilga.jargonaut.llms.GlobalLlmsTaskProcessor;
 import pl.miloszgilga.jargonaut.page.category.processor.CategoryNodeProcessor;
 import pl.miloszgilga.jargonaut.page.category.processor.CategoryProcessor;
 import pl.miloszgilga.jargonaut.page.education.processor.EducationProcessor;
 import pl.miloszgilga.jargonaut.page.error.processor.ErrorProcessor;
+import pl.miloszgilga.jargonaut.page.home.model.HomeMetadata;
 import pl.miloszgilga.jargonaut.page.home.processor.HomeProcessor;
 import pl.miloszgilga.jargonaut.page.privacypolicy.processor.PrivacyPolicyProcessor;
 import pl.miloszgilga.jargonaut.page.project.processor.ProjectProcessor;
@@ -43,5 +46,10 @@ public class SsgMain implements JArgonautEntrypoint {
   @Override
   public RssProcessor rssProcessor(JArgonautBootstrapper b) {
     return new ProjectsRssProcessor(b.getBuildDateTime(), b.getTemplateEngine(), b.getXmlMinifier());
+  }
+
+  @Override
+  public LlmsTaskProcessor llmsTaskProcessor(JArgonautBootstrapper b) {
+    return new GlobalLlmsTaskProcessor(HomeMetadata.class);
   }
 }

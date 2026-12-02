@@ -15,6 +15,7 @@
 <#import "../macros/language-bar.ftl" as LanguageBar>
 <#import "../macros/gallery.ftl" as Gallery>
 <#import "../macros/technologies.ftl" as Technologies>
+<#import "../macros/llms.ftl" as Llms>
 
 <@layout.page seo=seo>
   <header class="pillar-header">
@@ -30,7 +31,7 @@
           </span>
         </#if>
         <div class="status-badge status-badge--header status-badge--${project.status}">
-          ${i18n.status[project.status]}
+          <span class="md-only">${i18n.project.table.status}: </span>${i18n.status[project.status]}
         </div>
       </div>
       <@ContributionCalendar.render calendar=calendar />
@@ -50,12 +51,10 @@
   <div id="${tocPlaceholderId}"></div>
   <main class="pillar">
     <@LanguageBar.render stats=languages />
-    <#if mdContent?has_content>
-      <div class="pillar-reading-time">
-        <span class="pillar-reading-time__label">${i18n.project.readingTime}:</span>
-        <span class="pillar-reading-time__value">${readingTime}min</span>
-      </div>
-    </#if>
+    <@Llms.render hasNested=mdContent?has_content>
+      <span class="pillar-meta-bar__label">${i18n.project.readingTime}:</span>
+      <span class="pillar-meta-bar__value">${readingTime}min</span>
+    </@Llms.render>
     <div class="pillar-wrapper">
       <#include "../fragments/md-content.ftl">
       <@Gallery.render images=galleryImages urlPrefix="/${project.id}/"/>
