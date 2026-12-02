@@ -24,6 +24,7 @@ public class PageSeo {
   private final List<String> styleFileNames;
   private final List<String> scriptFileNames;
   private final String rssFeedUrl;
+  private final String markdownAlternateUrl;
 
   private PageSeo(Builder builder) {
     domain = builder.domain;
@@ -43,6 +44,7 @@ public class PageSeo {
     styleFileNames = builder.styleFileNames;
     scriptFileNames = builder.scriptFileNames;
     rssFeedUrl = builder.rssFeedUrl;
+    markdownAlternateUrl = builder.markdownAlternateUrl;
   }
 
   public static Builder builder() {
@@ -117,6 +119,10 @@ public class PageSeo {
     return rssFeedUrl;
   }
 
+  public String getMarkdownAlternateUrl() {
+    return markdownAlternateUrl;
+  }
+
   public static class Builder {
     private String domain;
     private String htmlLanguage;
@@ -135,6 +141,7 @@ public class PageSeo {
     private final List<String> styleFileNames = new ArrayList<>();
     private final List<String> scriptFileNames = new ArrayList<>();
     private String rssFeedUrl;
+    private String markdownAlternateUrl;
 
     private Builder() {
     }
@@ -227,6 +234,11 @@ public class PageSeo {
 
     public Builder setRssFeedUrl(String rssFeedUrl) {
       this.rssFeedUrl = rssFeedUrl;
+      return this;
+    }
+
+    public Builder setMarkdownAlternateUrl(String markdownAlternateUrl) {
+      this.markdownAlternateUrl = markdownAlternateUrl;
       return this;
     }
 
