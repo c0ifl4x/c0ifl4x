@@ -51,9 +51,9 @@ public class StylesProcessor extends ResourceCheckerProcessor {
     if (Boolean.TRUE.equals(context.getConfig().getMinify())) {
       stylesContent = stylesMinifier.minify(stylesContent);
     }
-    final String fileName = "styles." + HashUtils.generateTextHash(stylesContent) + ".css";
+    final Path outputPath = Path.of("styles", "styles." + HashUtils.generateTextHash(stylesContent));
     context.getRenderedTextContents().put(TextContentType.CSS, List.of(
-      new RenderedTextContent(Path.of("styles", fileName), stylesContent)
+      new RenderedTextContent(outputPath, "css", stylesContent)
     ));
   }
 

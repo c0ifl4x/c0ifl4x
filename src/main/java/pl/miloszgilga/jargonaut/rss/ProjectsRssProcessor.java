@@ -88,7 +88,7 @@ public class ProjectsRssProcessor implements RssProcessor {
       if (localizedPath.isEmpty()) {
         outputRssPath = Path.of(getRssFeedUrl(config));
       }
-      rssFeeds.add(new RenderedTextContent(outputRssPath, content));
+      rssFeeds.add(new RenderedTextContent(outputRssPath, "xml", content));
     }
     context.getRenderedTextContents().put(TextContentType.XML, rssFeeds);
   }

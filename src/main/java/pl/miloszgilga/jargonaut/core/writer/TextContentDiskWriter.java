@@ -33,7 +33,9 @@ public class TextContentDiskWriter extends GenericParallelWriter {
   }
 
   private Void run(SiteBuildContext context, Path outputDir, RenderedTextContent content) throws IOException {
-    final Path targetFile = outputDir.resolve(content.outputPath());
+    final Path resolvedFile = Path.of(content.path().toString() + "." + content.extension());
+    final Path targetFile = outputDir.resolve(resolvedFile);
+
     Files.createDirectories(targetFile.getParent());
 
     final byte[] contentBytes = content.textContent().getBytes(StandardCharsets.UTF_8);
@@ -42,7 +44,7 @@ public class TextContentDiskWriter extends GenericParallelWriter {
     Files.writeString(targetFile, content.textContent(), StandardCharsets.UTF_8);
     context.getEventBus().publish(BuildEvent.tick(
       getPhaseName(),
-      new FileProcessedData(content.outputPath().toString(), fileSize, false)
+      new FileProcessedData(resolvedFile.toString(), fileSize, false)
     ));
     return null;
   }

@@ -29,8 +29,8 @@ public class ScriptsProcessor extends GenericScriptsProcessor<RenderedTextConten
     if (firstDotIndex != -1) {
       baseName = baseName.substring(firstDotIndex + 1);
     }
-    final String fileName = baseName + "." + HashUtils.generateTextHash(scriptRawContent) + ".js";
-    return new RenderedTextContent(Path.of("scripts", fileName), scriptRawContent);
+    final Path outputPath = Path.of("scripts", baseName + "." + HashUtils.generateTextHash(scriptRawContent));
+    return new RenderedTextContent(outputPath, "js", scriptRawContent);
   }
 
   @Override
