@@ -4,11 +4,15 @@ summary: "Kolekcja autorskich wtyczek Gradle do tworzenia oprogramowania wbudowa
 downloadUrls:
   - name: "Plugin ESP-IDF (JAR)"
     url: "https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-esp-idf"
+  - name: "Plugin HostPlatform (JAR)"
+    url: "https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-host-platform"
   - name: "Plugin WebEmbed (JAR)"
     url: "https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-web-embed"
 docsUrls:
   - name: "Plugin ESP-IDF (Javadoc)"
     url: "https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-esp-idf/latest"
+  - name: "Plugin HostPlatform (Javadoc)"
+    url: "https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-host-platform/latest"
   - name: "Plugin WebEmbed (Javadoc)"
     url: "https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-web-embed/latest"
 ---
@@ -18,6 +22,7 @@ docsUrls:
 | Moduł              | ID pluginu                                                                    | Opis                                                                                     | Dokumentacja                                                                                        | Repozytorium                                                                              |
 |:-------------------|:------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------------------|
 | `plugin-esp-idf`   | `pl.miloszgilga.gradle.esp-idf`<br>`pl.miloszgilga.gradle.esp-idf-components` | Wieloplatformowa nakładka Gradle dla projektów firmware ESP-IDF (Windows, Linux, macOS). | [Javadoc](https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-esp-idf/latest)   | [Reposilite](https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-esp-idf)   |
+| `plugin-host-platform` | `pl.miloszgilga.gradle.host-platform` | Wykrywa system operacyjny i architekturę CPU hosta oraz udostępnia DSL zależności warunkowych. | [Javadoc](https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-host-platform/latest) | [Reposilite](https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-host-platform) |
 | `plugin-web-embed` | `pl.miloszgilga.gradle.frontend-builder`<br>`pl.miloszgilga.gradle.web-embed` | Buduje zasoby frontendowe przez Node/Yarn i osadza je w zasobach serwera JVM.            | [Javadoc](https://m2.miloszgilga.pl/javadoc/releases/pl/miloszgilga/gradle/plugin-web-embed/latest) | [Reposilite](https://m2.miloszgilga.pl/#/releases/pl/miloszgilga/gradle/plugin-web-embed) |
 
 ## Użycie
@@ -126,6 +131,94 @@ dependencies {
 | `eraseFlash`      | Czyści całą pamięć flash układu (w tym NVS oraz pozostałe partycje).                      |
 | `cleanFirmware`   | Czyści pliki wyjściowe budowania (`idf.py fullclean`).                                    |
 | `generateDocs`    | Generuje dokumentację projektu przy użyciu narzędzia Doxygen.                             |
+
+### Użycie `plugin-host-platform`
+
+Moduł ten udostępnia wtyczkę `pl.miloszgilga.gradle.host-platform`, która wykrywa bieżący system operacyjny oraz
+architekturę CPU hosta w sposób zgodny z Gradle Configuration Cache (z wykorzystaniem `ProviderFactory`) i rejestruje
+rozszerzenie `hostPlatform` (`PlatformExtension`).
+
+Wtyczka eliminuje imperatywne instrukcje `if` wewnątrz bloków `dependencies { ... }` oraz udostępnia typowane
+wyliczenia (`HostPlatform`, `OperatingSystem`, `Architecture`) wraz ze standardowymi klasyfikatorami artefaktów
+natywnych Maven/Gradle.
+
+#### Zależności warunkowe
+
+Należy zaaplikować wtyczkę `pl.miloszgilga.gradle.host-platform` i zadeklarować zależności zależne od platformy za
+pomocą bloków `on`, `onOs` lub `onArch` (każdy blok wykonuje się z `DependencyHandler` jako odbiornikiem):
+
+```kotlin
+import pl.miloszgilga.hostplatform.Architecture
+import pl.miloszgilga.hostplatform.HostPlatform
+import pl.miloszgilga.hostplatform.OperatingSystem
+
+plugins {
+  java
+  id("pl.miloszgilga.gradle.host-platform") version "X.Y.Z"
+}
+
+dependencies {
+  implementation("com.example:native-sdk:1.0.0")
+}
+
+hostPlatform {
+  // dopasowanie dokładnej kombinacji systemu operacyjnego i architektury
+  on(HostPlatform.MACOS_X86_64) {
+    runtimeOnly(variantOf("com.example:native-sdk:1.0.0") { classifier(current.classifier) })
+  }
+
+  // dopasowanie rodziny systemu operacyjnego niezależnie od architektury
+  onOs(OperatingSystem.LINUX) {
+    runtimeOnly("com.example:linux-native-helper:1.0.0")
+  }
+
+  // dopasowanie architektury CPU niezależnie od systemu operacyjnego
+  onArch(Architecture.ARM64) {
+    runtimeOnly("com.example:arm64-optimizations:1.0.0")
+  }
+}
+```
+
+#### Bezpośrednie zapytania o platformę
+
+Wykryte właściwości platformy oraz metody pomocnicze można odczytywać bezpośrednio w skrypcie budowania lub we własnych
+zadaniach:
+
+```kotlin
+import pl.miloszgilga.hostplatform.Architecture
+import pl.miloszgilga.hostplatform.HostPlatform
+import pl.miloszgilga.hostplatform.OperatingSystem
+
+val currentPlatform: HostPlatform = hostPlatform.current // np. HostPlatform.MACOS_ARM64
+val currentOs: OperatingSystem = hostPlatform.os // np. OperatingSystem.MACOS
+val currentArch: Architecture = hostPlatform.arch // np. Architecture.ARM64
+val nativeClassifier: String = hostPlatform.current.classifier // np. "macos_arm64"
+
+if (hostPlatform.isPlatform(HostPlatform.LINUX_X86_64, HostPlatform.LINUX_ARM64)) {
+  // logika specyficzna dla systemu linux
+}
+
+if (hostPlatform.isOs(OperatingSystem.WINDOWS) && hostPlatform.isArch(Architecture.X86_64)) {
+  // logika specyficzna dla windows x64
+}
+```
+
+> [!TIP]
+> Podczas testowania lub sprawdzania konfiguracji dla innych środowisk można nadpisać wykrytą platformę za pomocą
+> właściwości projektu Gradle bez modyfikowania właściwości systemowych JVM:
+> `-PhostPlatform.osName="Linux" -PhostPlatform.osArch="aarch64"`.
+
+#### Obsługiwane platformy
+
+| HostPlatform | OperatingSystem | Architecture | classifier |
+| :--- | :--- | :--- | :--- |
+| `LINUX_X86_64` | `LINUX` | `X86_64` | `linux_amd64` |
+| `LINUX_ARM64` | `LINUX` | `ARM64` | `linux_arm64` |
+| `MACOS_X86_64` | `MACOS` | `X86_64` | `macos_amd64` |
+| `MACOS_ARM64` | `MACOS` | `ARM64` | `macos_arm64` |
+| `WINDOWS_X86_64` | `WINDOWS` | `X86_64` | `windows_amd64` |
+| `WINDOWS_ARM64` | `WINDOWS` | `ARM64` | `windows_arm64` |
+| `UNKNOWN` | `UNKNOWN` | `UNKNOWN` | `unknown` |
 
 ### Użycie `plugin-web-embed`
 
