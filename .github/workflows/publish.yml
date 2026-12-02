@@ -36,7 +36,7 @@ jobs:
         env:
           OSS_M2_USER: ${{ secrets.OSS_M2_USER }}
           OSS_M2_PASSWORD: ${{ secrets.OSS_M2_PASSWORD }}
-        run: ./gradlew publishAllPublicationsToM2Repository --no-daemon
+        run: ./gradlew publishAllPublicationsToReposiliteRepository --no-daemon
 
       - name: Create versionless JAR file
         run: ./gradlew buildVersionlessJar --no-daemon
