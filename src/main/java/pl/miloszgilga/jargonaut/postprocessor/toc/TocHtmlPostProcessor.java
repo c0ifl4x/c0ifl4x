@@ -31,7 +31,7 @@ public class TocHtmlPostProcessor extends JsoupHtmlPostProcessor {
 
   @Override
   protected String jsoupProcess(Document doc, Locale locale, SiteBuildContext context) {
-    final Elements headings = doc.select("h2, h3");
+    final Elements headings = doc.select("h2:not(.md-only, .md-only *), h3:not(.md-only, .md-only *)");
     final List<TocItem> rootItems = buildTocTree(headings);
     injectRenderedToc(doc, rootItems, context, locale);
     return doc.html();
