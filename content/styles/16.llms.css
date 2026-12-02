@@ -1,0 +1,98 @@
+.md-split-btn {
+  align-items: stretch;
+  background-color: var(--dropdown-trigger-bg);
+  border: 0.1em solid var(--surface-border);
+  display: inline-flex;
+  font-size: 0.85rem;
+}
+
+.md-split-btn__action {
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: var(--secondary-text);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: 0.45em;
+  justify-content: center;
+  padding: 0.35em 0.75em;
+  text-decoration: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.md-split-btn__action:hover,
+.md-split-btn__action:focus-visible {
+  background-color: var(--table-head-bg);
+  color: var(--primary-text);
+}
+
+.md-split-btn__icon {
+  background-color: currentColor;
+  display: inline-block;
+  flex-shrink: 0;
+  height: 0.95em;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  width: 0.95em;
+}
+
+.md-split-btn__icon--copy {
+  -webkit-mask-image: url(/~assets/copy-icon.svg);
+  mask-image: url(/~assets/copy-icon.svg);
+}
+
+.md-split-btn__copy--copied {
+  color: var(--primary-link);
+}
+
+.md-split-btn__copy--copied:hover {
+  color: var(--primary-link-hover);
+}
+
+.md-split-btn__copy--copied .md-split-btn__icon--copy {
+  -webkit-mask-image: url(/~assets/copied-icon.svg);
+  mask-image: url(/~assets/copied-icon.svg);
+}
+
+.md-split-btn__copy--error {
+  color: var(--alert-caution-color);
+}
+
+.md-split-btn__copy--loading {
+  cursor: wait;
+  opacity: 0.8;
+}
+
+.md-split-btn__copy--loading .md-split-btn__icon--copy {
+  animation: md-spin 0.7s linear infinite;
+  background-color: transparent;
+  border: 0.14em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  box-sizing: border-box;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@keyframes md-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.md-split-btn__open {
+  border-left: 0.1em solid var(--surface-border);
+  padding: 0.35em 0.75em;
+}
+
+.md-split-btn__icon--external {
+  height: 1em;
+  -webkit-mask-image: url(/~assets/external-link-icon.svg);
+  mask-image: url(/~assets/external-link-icon.svg);
+  width: 1em;
+}
