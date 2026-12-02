@@ -21,7 +21,9 @@ detail on my [blog](https://blog.miloszgilga.pl).
 
 This website content is updated regularly and fully automatically. Due to a recent migration and a complete rebuild of
 the site generator, some project descriptions are not yet ready, but they will be gradually updated. In the meantime,
-projects can be explored through the `README.md` files available in the repositories.
+projects can be explored through the `README.md` files available in the repositories. Individual pages also expose
+machine-readable Markdown equivalents for LLMs and AI agents, which can be easily copied to the clipboard, while the
+full index is available in the [`llms.txt`](/llms.txt) file.
 
 News and project updates can be followed by subscribing to the official [RSS feed](/${config.rssOutput}). In case of
 finding any errors in the descriptions, documentation, or research examples, a message sent
