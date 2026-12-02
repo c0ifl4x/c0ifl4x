@@ -2,6 +2,7 @@ package pl.miloszgilga.jargonaut.core.parser;
 
 import pl.miloszgilga.jargonaut.core.CastUtils;
 import pl.miloszgilga.jargonaut.core.DataUtils;
+import pl.miloszgilga.jargonaut.core.parser.validation.YamlNested;
 import pl.miloszgilga.jargonaut.core.parser.validation.YamlRequired;
 import pl.miloszgilga.jargonaut.core.processor.MergeableMetadata;
 
@@ -21,6 +22,9 @@ public abstract class GenericMdDocument<T extends GenericMdDocument<T>> implemen
 
   protected Boolean expanded;
 
+  @YamlNested
+  protected MachineMarkdown machineMarkdown;
+
   public GenericMdDocument() {
   }
 
@@ -36,6 +40,7 @@ public abstract class GenericMdDocument<T extends GenericMdDocument<T>> implemen
     merged.directOutput = DataUtils.mergeValues(directOutput, override.directOutput);
     merged.listable = DataUtils.mergeValues(listable, override.listable);
     merged.expanded = DataUtils.mergeValues(expanded, override.expanded);
+    merged.machineMarkdown = DataUtils.mergeObject(machineMarkdown, override.machineMarkdown);
     mergeAdditionalFields(merged, override);
     return merged;
   }
@@ -92,6 +97,15 @@ public abstract class GenericMdDocument<T extends GenericMdDocument<T>> implemen
 
   public void setExpanded(Boolean expanded) {
     this.expanded = expanded;
+  }
+
+  @Override
+  public MachineMarkdown getMachineMarkdown() {
+    return machineMarkdown;
+  }
+
+  public void setMachineMarkdown(MachineMarkdown machineMarkdown) {
+    this.machineMarkdown = machineMarkdown;
   }
 
   protected void mergeAdditionalFields(T merged, T override) {

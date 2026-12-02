@@ -27,37 +27,41 @@ public class HtmlRendererProcessor implements TaskProcessor {
 
   @Override
   public void process(SiteBuildContext context) {
+    final List<PageRenderResult> results = streamAllPages(context)
+      .parallel()
+      .map(page -> renderPageHelper(page, generatorContext))
+      .toList();
+
+    final List<RenderedTextContent> allHtmlContents = results.stream()
+      .flatMap(res -> res.htmlContents().stream())
+      .toList();
+
+    final List<RenderedTextContent> allMarkdownContents = results.stream()
+      .flatMap(res -> res.markdownContents().stream())
+      .toList();
+
+    context.getRenderedTextContents().put(TextContentType.HTML, allHtmlContents);
+    context.getRenderedTextContents().put(TextContentType.MD, allMarkdownContents);
+  }
+
+  private Stream<PageRepresentation<?>> streamAllPages(SiteBuildContext context) {
     final Stream<PageRepresentation<?>> singlePages = context.getAllSinglePages().values().stream();
     final Stream<PageRepresentation<?>> collectionPages = context.getAllCollectionPages().values().stream()
       .filter(Objects::nonNull)
       .flatMap(List::stream);
-
-    final List<RenderedTextContent> allContents = Stream.concat(singlePages, collectionPages)
-      .filter(page -> page != null && page.generatorFactory() != null)
-      .parallel()
-      .flatMap(page -> renderPageHelper(page, generatorContext).stream())
-      .toList();
-
-    context.getRenderedTextContents().put(TextContentType.HTML, allContents);
+    return Stream.concat(singlePages, collectionPages).filter(page -> page != null && page.generatorFactory() != null);
   }
 
   public int countTotalRenders(SiteBuildContext context) {
-    return (int) Stream.concat(
-        context.getAllSinglePages().values().stream(),
-        context.getAllCollectionPages().values().stream()
-          .filter(Objects::nonNull)
-          .flatMap(List::stream)
-      )
-      .filter(page -> page != null && page.generatorFactory() != null)
-      .count();
+    return (int) streamAllPages(context).count();
   }
 
-  private <T extends GenericPage> List<RenderedTextContent> renderPageHelper(PageRepresentation<T> page,
-                                                                             GeneratorContext context) {
+  private <T extends GenericPage> PageRenderResult renderPageHelper(PageRepresentation<T> page,
+                                                                    GeneratorContext context) {
     final HtmlGeneratorFactory<T> factory = page.generatorFactory();
     final HtmlGenerator<T> generator = factory.create(page, context);
-    final List<RenderedTextContent> rendered = generator.render();
+    final PageRenderResult pageRenderResult = generator.render();
     eventBus.publish(BuildEvent.progress());
-    return rendered;
+    return pageRenderResult;
   }
 }

@@ -12,4 +12,6 @@ public interface GenericPage {
   Boolean getListable();
 
   Boolean getExpanded();
+
+  MachineMarkdown getMachineMarkdown();
 }

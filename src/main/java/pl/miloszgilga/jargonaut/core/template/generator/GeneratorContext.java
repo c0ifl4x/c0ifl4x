@@ -1,11 +1,13 @@
 package pl.miloszgilga.jargonaut.core.template.generator;
 
 import pl.miloszgilga.jargonaut.asset.resolver.AssetAliasResolver;
+import pl.miloszgilga.jargonaut.core.llms.LlmsTaskProcessor;
 import pl.miloszgilga.jargonaut.core.minifier.html.HtmlMinifier;
 import pl.miloszgilga.jargonaut.core.minifier.js.InlineJsMinifier;
 import pl.miloszgilga.jargonaut.core.parser.json.JsonParser;
 import pl.miloszgilga.jargonaut.core.processor.SiteBuildContext;
 import pl.miloszgilga.jargonaut.core.template.TemplateEngine;
+import pl.miloszgilga.jargonaut.core.template.generator.md.MachineMarkdownGenerator;
 import pl.miloszgilga.jargonaut.rss.RssProcessor;
 
 import java.time.ZonedDateTime;
@@ -22,6 +24,8 @@ public class GeneratorContext {
   private final SiteBuildContext siteBuildContext;
   private final List<HtmlPostProcessor> postProcessors;
   private final RssProcessor rssProcessor;
+  private final MachineMarkdownGenerator machineMarkdownGenerator;
+  private final LlmsTaskProcessor llmsTaskProcessor;
 
   private GeneratorContext(Builder builder) {
     buildDateTime = builder.buildDateTime;
@@ -33,6 +37,8 @@ public class GeneratorContext {
     siteBuildContext = builder.siteBuildContext;
     postProcessors = builder.postProcessors;
     rssProcessor = builder.rssProcessor;
+    machineMarkdownGenerator = builder.machineMarkdownGenerator;
+    llmsTaskProcessor = builder.llmsTaskProcessor;
   }
 
   public ZonedDateTime getBuildDateTime() {
@@ -71,6 +77,14 @@ public class GeneratorContext {
     return rssProcessor;
   }
 
+  public MachineMarkdownGenerator getMachineMarkdownGenerator() {
+    return machineMarkdownGenerator;
+  }
+
+  public LlmsTaskProcessor getLlmsTaskProcessor() {
+    return llmsTaskProcessor;
+  }
+
   public static Builder builder() {
     return new Builder();
   }
@@ -85,6 +99,8 @@ public class GeneratorContext {
     private SiteBuildContext siteBuildContext;
     private final List<HtmlPostProcessor> postProcessors = new ArrayList<>();
     private RssProcessor rssProcessor;
+    private MachineMarkdownGenerator machineMarkdownGenerator;
+    private LlmsTaskProcessor llmsTaskProcessor;
 
     private Builder() {
     }
@@ -131,6 +147,16 @@ public class GeneratorContext {
 
     public Builder rssProcessor(RssProcessor rssProcessor) {
       this.rssProcessor = rssProcessor;
+      return this;
+    }
+
+    public Builder machineMarkdownGenerator(MachineMarkdownGenerator machineMarkdownGenerator) {
+      this.machineMarkdownGenerator = machineMarkdownGenerator;
+      return this;
+    }
+
+    public Builder llmsTaskProcessor(LlmsTaskProcessor llmsTaskProcessor) {
+      this.llmsTaskProcessor = llmsTaskProcessor;
       return this;
     }
 

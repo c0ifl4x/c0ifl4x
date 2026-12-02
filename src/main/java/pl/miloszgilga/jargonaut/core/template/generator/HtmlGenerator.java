@@ -3,9 +3,11 @@ package pl.miloszgilga.jargonaut.core.template.generator;
 import pl.miloszgilga.jargonaut.asset.resolver.AssetAliasResolver;
 import pl.miloszgilga.jargonaut.config.model.Config;
 import pl.miloszgilga.jargonaut.core.TextContentType;
+import pl.miloszgilga.jargonaut.core.llms.LlmsTaskProcessor;
 import pl.miloszgilga.jargonaut.core.minifier.html.HtmlMinifier;
 import pl.miloszgilga.jargonaut.core.minifier.js.InlineJsMinifier;
 import pl.miloszgilga.jargonaut.core.parser.GenericPage;
+import pl.miloszgilga.jargonaut.core.parser.MachineMarkdown;
 import pl.miloszgilga.jargonaut.core.parser.PageRepresentation;
 import pl.miloszgilga.jargonaut.core.parser.ParsedDocument;
 import pl.miloszgilga.jargonaut.core.parser.json.JsonParser;
@@ -18,6 +20,8 @@ import pl.miloszgilga.jargonaut.core.template.generator.dto.NavLinkView;
 import pl.miloszgilga.jargonaut.core.template.generator.dto.PageSeo;
 import pl.miloszgilga.jargonaut.core.template.generator.dto.SitemapNodeView;
 import pl.miloszgilga.jargonaut.core.template.generator.dto.SoftwareVersion;
+import pl.miloszgilga.jargonaut.core.template.generator.md.MachineMarkdownGenerator;
+import pl.miloszgilga.jargonaut.core.template.renderer.PageRenderResult;
 import pl.miloszgilga.jargonaut.globals.model.GlobalsMetadata;
 import pl.miloszgilga.jargonaut.rss.RssProcessor;
 
@@ -45,6 +49,8 @@ public abstract class HtmlGenerator<T extends GenericPage> {
   protected final SiteBuildContext siteBuildContext;
   protected final List<HtmlPostProcessor> postProcessors;
   protected final RssProcessor rssProcessor;
+  protected final MachineMarkdownGenerator machineMarkdownGenerator;
+  protected final LlmsTaskProcessor llmsTaskProcessor;
 
   protected HtmlGenerator(PageRepresentation<T> pageRepresentation, GeneratorContext generatorContext) {
     this.pageRepresentation = pageRepresentation;
@@ -57,12 +63,17 @@ public abstract class HtmlGenerator<T extends GenericPage> {
     siteBuildContext = generatorContext.getSiteBuildContext();
     postProcessors = generatorContext.getPostProcessors();
     rssProcessor = generatorContext.getRssProcessor();
+    machineMarkdownGenerator = generatorContext.getMachineMarkdownGenerator();
+    llmsTaskProcessor = generatorContext.getLlmsTaskProcessor();
   }
 
-  public List<RenderedTextContent> render() {
+  public PageRenderResult render() {
     final Config config = siteBuildContext.getConfig();
     final String domain = removeEndingSlash(config.getSeo().getDomain());
-    final List<RenderedTextContent> renderedTextContents = new ArrayList<>();
+
+    final List<RenderedTextContent> htmlContents = new ArrayList<>();
+    final List<RenderedTextContent> markdownContents = new ArrayList<>();
+
     for (final Locale locale : siteBuildContext.getActiveLocales()) {
       final GlobalsMetadata globals = siteBuildContext.getGlobals().get(locale);
       final ParsedDocument<T> document = pageRepresentation.translations().get(locale);
@@ -88,7 +99,7 @@ public abstract class HtmlGenerator<T extends GenericPage> {
         langPrefix
       );
       final Map<String, Object> i18n = siteBuildContext.getDictionaries().ofLocale(locale);
-      renderedTextContents.add(renderHtml(
+      final RenderedTextContent html = renderHtml(
         locale,
         config,
         globals,
@@ -97,9 +108,14 @@ public abstract class HtmlGenerator<T extends GenericPage> {
         i18n,
         langPrefix,
         pageWebPath
-      ));
+      );
+      htmlContents.add(html);
+      final RenderedTextContent markdown = renderMarkdown(html, document);
+      if (markdown != null) {
+        markdownContents.add(markdown);
+      }
     }
-    return renderedTextContents;
+    return new PageRenderResult(htmlContents, markdownContents);
   }
 
   protected JsonLdMap createBaseSchema(String type, String canonicalUrl, String language, ParsedDocument<T> document) {
@@ -172,6 +188,12 @@ public abstract class HtmlGenerator<T extends GenericPage> {
     if (jsonLdObj != null) {
       pageSeoBuilder.setJsonLdScript(jsonParser.writeValueAsString(jsonLdObj));
     }
+    final MachineMarkdown machineMdConfig = getMachineMarkdownConfig(document);
+    if (machineMdConfig == null || !Boolean.FALSE.equals(machineMdConfig.getDisabled())) {
+      final Path mdPath = buildOutputPath(langPrefix, pageWebPath, document.metadata());
+      final String mdUrl = "/" + mdPath.toString().replace('\\', '/') + ".md";
+      pageSeoBuilder.setMarkdownAlternateUrl(mdUrl);
+    }
     return pageSeoBuilder.build();
   }
 
@@ -181,7 +203,7 @@ public abstract class HtmlGenerator<T extends GenericPage> {
       return List.of();
     }
     return assets.stream()
-      .map(asset -> asset.outputPath().toString())
+      .map(asset -> asset.path().toString() + "." + asset.extension())
       .toList();
   }
 
@@ -209,6 +231,7 @@ public abstract class HtmlGenerator<T extends GenericPage> {
     pageAttributes.put("navLinks", createNavLinks(globals, prependSlash(langPrefix), pageWebPath));
     pageAttributes.put("breadcrumbs", createBreadcrumbPoints(langPrefix, locale, pageWebPath));
     pageAttributes.put("sitemapTree", createSitemapTree(langPrefix, locale, pageWebPath));
+    pageAttributes.put("llmsUrl", llmsTaskProcessor == null ? null : llmsTaskProcessor.resolveLlmsUrl(locale));
     insertPageAttributes(pageAttributes, locale, document, siteBuildContext);
     for (final HtmlPostProcessor postProcessor : postProcessors) {
       postProcessor.insertPageAttributesBeforeRender(pageAttributes);
@@ -226,7 +249,27 @@ public abstract class HtmlGenerator<T extends GenericPage> {
       htmlContent = htmlMinifier.minify(htmlContent);
       htmlContent = inlineJsMinifier.minify(htmlContent);
     }
-    return new RenderedTextContent(buildOutputPath(langPrefix, pageWebPath, document.metadata()), htmlContent);
+    return new RenderedTextContent(buildOutputPath(langPrefix, pageWebPath, document.metadata()), "html", htmlContent);
+  }
+
+  private RenderedTextContent renderMarkdown(RenderedTextContent renderedHtml, ParsedDocument<T> document) {
+    final MachineMarkdown machineMdConfig = getMachineMarkdownConfig(document);
+    if (machineMdConfig != null && Boolean.TRUE.equals(machineMdConfig.getDisabled())) {
+      return null;
+    }
+    return machineMarkdownGenerator.generate(
+      renderedHtml.textContent(),
+      renderedHtml.path(),
+      machineMdConfig == null || !Boolean.TRUE.equals(machineMdConfig.getNoHeader())
+    );
+  }
+
+  private MachineMarkdown getMachineMarkdownConfig(ParsedDocument<T> document) {
+    MachineMarkdown machineMdConfig = null;
+    if (document.metadata() != null) {
+      machineMdConfig = document.metadata().getMachineMarkdown();
+    }
+    return machineMdConfig;
   }
 
   private SoftwareVersion getSoftwareVersion(Config config) {
@@ -290,12 +333,12 @@ public abstract class HtmlGenerator<T extends GenericPage> {
   private Path buildOutputPath(String langPrefix, String pageWebPath, T metadata) {
     final Path path = langPrefix.isEmpty() ? Path.of("") : Path.of(langPrefix);
     if (pageWebPath.isEmpty()) {
-      return path.resolve("index.html");
+      return path.resolve("index");
     }
     if (Boolean.TRUE.equals(metadata.getDirectOutput())) {
-      return path.resolve(pageWebPath + ".html");
+      return path.resolve(pageWebPath);
     }
-    return path.resolve(pageWebPath).resolve("index.html");
+    return path.resolve(pageWebPath).resolve("index");
   }
 
   private String removeMultipleSlash(String expression) {
