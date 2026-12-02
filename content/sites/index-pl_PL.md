@@ -16,7 +16,9 @@ Concept_) szczegółowo omawiam na swoim [blogu](https://blog.miloszgilga.pl).
 
 Zawartość witryny jest aktualizowana regularnie i w pełni automatycznie. Z racji niedawnej migracji i całkowitego
 przebudowania generatora, część opisów projektów nie jest jeszcze gotowa, jednak będą one sukcesywnie uzupełniane. Do
-tego czasu z projektami można zapoznać się poprzez pliki `README.md` dostępne w repozytoriach.
+tego czasu z projektami można zapoznać się poprzez pliki `README.md` dostępne w repozytoriach. Poszczególne podstrony
+udostępniają także odpowiedniki w formacie Markdown przeznaczone do odczytu maszynowego chociażby przez modele LLM i
+agentów AI z wygodnym kopiowaniem do schowka, a zbiorczy indeks znajduje się w pliku [`llms.txt`](/pl/llms.txt).
 
 Nowości i aktualizacje można na bieżąco śledzić, subskrybując oficjalny [kanał RSS](/pl/${config.rssOutput}). W
 przypadku znalezienia jakichkolwiek błędów w opisach, dokumentacji czy przykładach badawczych, będę wdzięczny za
