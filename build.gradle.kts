@@ -52,6 +52,7 @@ dependencies {
   implementation("com.vladsch.flexmark:flexmark:${Versions.FLEXMARK}")
   implementation("com.vladsch.flexmark:flexmark-ext-tables:${Versions.FLEXMARK}")
   implementation("com.vladsch.flexmark:flexmark-ext-gitlab:${Versions.FLEXMARK}")
+  implementation("com.vladsch.flexmark:flexmark-html2md-converter:${Versions.FLEXMARK}")
 
   implementation("org.graalvm.polyglot:polyglot:${Versions.GRAALVM}")
   implementation("org.graalvm.polyglot:js:${Versions.GRAALVM}")
