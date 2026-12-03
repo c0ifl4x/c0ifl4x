@@ -3,6 +3,7 @@ package pl.miloszgilga.jargonaut.core.template.generator;
 import pl.miloszgilga.jargonaut.asset.resolver.AssetAliasResolver;
 import pl.miloszgilga.jargonaut.config.model.Config;
 import pl.miloszgilga.jargonaut.core.TextContentType;
+import pl.miloszgilga.jargonaut.core.VersionUtils;
 import pl.miloszgilga.jargonaut.core.llms.LlmsTaskProcessor;
 import pl.miloszgilga.jargonaut.core.minifier.html.HtmlMinifier;
 import pl.miloszgilga.jargonaut.core.minifier.js.InlineJsMinifier;
@@ -273,11 +274,8 @@ public abstract class HtmlGenerator<T extends GenericPage> {
   }
 
   private SoftwareVersion getSoftwareVersion(Config config) {
-    final String jarVersion = getClass().getPackage().getImplementationVersion();
-    if (jarVersion == null) {
-      return new SoftwareVersion("unknown", config.getGenerator().getM2Url());
-    }
-    return new SoftwareVersion("v" + jarVersion, config.getGenerator().getM2Url() + "/" + jarVersion);
+    return new SoftwareVersion(VersionUtils.getJarVersion(), config.getGenerator().getM2Url() + "/" +
+      VersionUtils.getJarVersion(false));
   }
 
   private List<LanguageView> createLanguageLinks(String pageWebPath, Locale locale) {
