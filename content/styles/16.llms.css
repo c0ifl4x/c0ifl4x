@@ -1,3 +1,7 @@
+.md-only {
+  display: none;
+}
+
 .md-split-btn {
   align-items: stretch;
   background-color: var(--dropdown-trigger-bg);
