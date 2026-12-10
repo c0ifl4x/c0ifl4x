@@ -14,7 +14,7 @@
         &copy; ${currentYear?c} by <a href="${seo.domain}" class="footer__link">${seo.authorName}</a>
       </div>
       <div class="footer__item">
-        <a href="${langPrefix}/${seo.rssFeedUrl}" class="footer__link">RSS</a>
+        <a href="${langPrefix}/${seo.rssFeedUrl}.xml" class="footer__link">RSS</a>
         <#if llmsUrl?has_content>
           &bullet;
           <a href="${langPrefix}/${llmsUrl}" class="footer__link">LLMs</a>
