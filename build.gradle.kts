@@ -33,7 +33,7 @@ object Versions {
   const val SLF4J = "2.0.20"
   const val ASM = "9.11.1"
   const val JETTY = "12.1.14"
-  const val JACKSON = "3.2.4"
+  const val JACKSON = "3.3.1"
   const val FREEMARKER = "2.3.35"
   const val HTMLCOMPRESSOR = "1.5.2"
   const val SLUGIFY = "4.0.1"
