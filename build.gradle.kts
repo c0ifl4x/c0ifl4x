@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "pl.miloszgilga"
-version = "3.1.1"
+version = "3.1.2"
 
 java {
   toolchain {
