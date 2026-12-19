@@ -56,7 +56,7 @@ public class TextContentDiskWriter extends GenericParallelWriter {
       Files.createDirectories(targetFile.getParent());
     }
     final String header = formatHeaderComment(textContentType, buildTimeUtc, context);
-    final String finalContent = header + content.textContent();
+    final String finalContent = textContentType.applyHeaderComment(header, content.textContent());
     final byte[] contentBytes = finalContent.getBytes(StandardCharsets.UTF_8);
     final long fileSize = contentBytes.length;
 
