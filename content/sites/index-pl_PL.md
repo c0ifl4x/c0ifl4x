@@ -20,7 +20,7 @@ tego czasu z projektami można zapoznać się poprzez pliki `README.md` dostępn
 udostępniają także odpowiedniki w formacie Markdown przeznaczone do odczytu maszynowego chociażby przez modele LLM i
 agentów AI z wygodnym kopiowaniem do schowka, a zbiorczy indeks znajduje się w pliku [`llms.txt`](/pl/llms.txt).
 
-Nowości i aktualizacje można na bieżąco śledzić, subskrybując oficjalny [kanał RSS](/pl/${config.rssOutput}). W
+Nowości i aktualizacje można na bieżąco śledzić, subskrybując oficjalny [kanał RSS](/pl/${config.rssOutput}.xml). W
 przypadku znalezienia jakichkolwiek błędów w opisach, dokumentacji czy przykładach badawczych, będę wdzięczny za
 wiadomość na adres [miloszgilga@gmail.com](mailto:miloszgilga@gmail.com). Zasady przetwarzania danych na tej stronie
 określa [polityka prywatności](/pl/privacy-policy).

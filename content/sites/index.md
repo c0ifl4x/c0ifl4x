@@ -25,7 +25,7 @@ projects can be explored through the `README.md` files available in the reposito
 machine-readable Markdown equivalents for LLMs and AI agents, which can be easily copied to the clipboard, while the
 full index is available in the [`llms.txt`](/llms.txt) file.
 
-News and project updates can be followed by subscribing to the official [RSS feed](/${config.rssOutput}). In case of
+News and project updates can be followed by subscribing to the official [RSS feed](/${config.rssOutput}.xml). In case of
 finding any errors in the descriptions, documentation, or research examples, a message sent
 to [miloszgilga@gmail.com](mailto:miloszgilga@gmail.com) would be highly appreciated. The data processing rules for this
 website are described in the [privacy policy](/privacy-policy).
